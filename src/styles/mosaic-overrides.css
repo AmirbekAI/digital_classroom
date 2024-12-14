@@ -1,0 +1,17 @@
+/* Add smooth animation to the preview window */
+.mosaic-window-preview {
+  transition: all 1s cubic-bezier(0.33, 1, 0.68, 1) !important;
+  opacity: 0.5;
+  background: rgba(67, 90, 111, 0.6) !important;
+  border: 2px solid #48AFF0 !important;
+  border-radius: 10px;
+}
+
+.mosaic-window-preview.mosaic-preview-container {
+  transition: all 1s cubic-bezier(0.33, 1, 0.68, 1) !important;
+}
+
+.mosaic-window-body-preview {
+  opacity: 0.3;
+  transition: opacity 1s cubic-bezier(0.33, 1, 0.68, 1);
+} 
