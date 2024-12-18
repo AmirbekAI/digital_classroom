@@ -9,7 +9,6 @@ export const LayoutProvider = ({ children }) => {
     vertical: [50, 50]
   });
   
-  // Keep track of window positions
   const [windowOrder, setWindowOrder] = useState({
     left: null,
     rightTop: null,
@@ -17,31 +16,42 @@ export const LayoutProvider = ({ children }) => {
   });
 
   const addWindow = (windowId) => {
+    console.log('Adding window:', windowId);
+    console.log('Current activeWindows:', activeWindows);
+    
     setActiveWindows(prev => {
       const newWindows = [...prev];
       if (!newWindows.includes(windowId)) {
         newWindows.push(windowId);
+        console.log('New activeWindows array:', newWindows);
       }
       return newWindows;
     });
 
-    // Update window positions based on count
     setWindowOrder(prev => {
+      let newOrder = { ...prev };
       if (!prev.left) {
-        return { ...prev, left: windowId };
+        newOrder = { ...prev, left: windowId };
       } else if (!prev.rightTop) {
-        return { ...prev, rightTop: windowId };
+        newOrder = { ...prev, rightTop: windowId };
       } else if (!prev.rightBottom) {
-        return { ...prev, rightBottom: windowId };
+        newOrder = { ...prev, rightBottom: windowId };
       }
-      return prev;
+      console.log('New window order:', newOrder);
+      return newOrder;
     });
   };
 
   const removeWindow = (windowId) => {
-    setActiveWindows(prev => prev.filter(id => id !== windowId));
+    console.log('Removing window:', windowId);
+    console.log('Current activeWindows:', activeWindows);
     
-    // Update window positions when removing
+    setActiveWindows(prev => {
+      const newWindows = prev.filter(id => id !== windowId);
+      console.log('New activeWindows array:', newWindows);
+      return newWindows;
+    });
+    
     setWindowOrder(prev => {
       const newOrder = { ...prev };
       if (prev.left === windowId) {
@@ -54,6 +64,7 @@ export const LayoutProvider = ({ children }) => {
       } else if (prev.rightBottom === windowId) {
         newOrder.rightBottom = null;
       }
+      console.log('New window order:', newOrder);
       return newOrder;
     });
   };
@@ -64,6 +75,14 @@ export const LayoutProvider = ({ children }) => {
       [direction]: newSizes
     }));
   };
+
+  React.useEffect(() => {
+    console.log('LayoutContext - State Update:', {
+      activeWindows,
+      windowOrder,
+      sizes
+    });
+  }, [activeWindows, windowOrder, sizes]);
 
   return (
     <LayoutContext.Provider value={{
@@ -79,4 +98,10 @@ export const LayoutProvider = ({ children }) => {
   );
 };
 
-export const useLayout = () => useContext(LayoutContext); 
+export const useLayout = () => {
+  const context = useContext(LayoutContext);
+  if (!context) {
+    throw new Error('useLayout must be used within a LayoutProvider');
+  }
+  return context;
+}; 

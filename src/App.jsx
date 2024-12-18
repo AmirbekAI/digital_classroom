@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import styled from 'styled-components';
 import Board from './components/board/Board';
 import InputWindow from './components/common/Input/InputWindow';
@@ -9,6 +9,7 @@ import NotesBoard from './components/board/NotesBoard';
 import PythonEditorBoard from './components/board/PythonEditorBoard';
 import { LayoutProvider, useLayout } from './contexts/LayoutContext';
 import WindowManager from './components/layout/WindowManager';
+import LLMStreamHandler from './components/LLMStreamHandler';
 
 const AppContainer = styled.div`
   width: 100vw;
@@ -17,17 +18,28 @@ const AppContainer = styled.div`
   overflow: hidden;
 `;
 
-// Create a new component to handle window management
 const WindowManagerWrapper = ({ notes, handleTextSubmit, error }) => {
   const { activeWindows, addWindow, removeWindow } = useLayout();
   const [iconPosition, setIconPosition] = useState(null);
+  const [nodes, setNodes] = useState([]);
+  const [edges, setEdges] = useState([]);
+  const [chatHistory, setChatHistory] = useState([]);
+
+  useEffect(() => {
+    console.log('WindowManagerWrapper - activeWindows changed:', activeWindows);
+  }, [activeWindows]);
 
   const toggleWindow = (windowId) => {
+    console.log('toggleWindow called with:', windowId);
     if (activeWindows.includes(windowId)) {
       removeWindow(windowId);
     } else {
       addWindow(windowId);
     }
+  };
+
+  const updateChat = (message) => {
+    setChatHistory(prev => [...prev, message]);
   };
 
   return (
@@ -41,19 +53,43 @@ const WindowManagerWrapper = ({ notes, handleTextSubmit, error }) => {
             iconPosition={iconPosition}
           />
         )}
-        {activeWindows.includes('window7') && (
-          <NotesBoard
-            windowId="window7"
-            onMinimize={() => toggleWindow('window7')}
-            iconPosition={iconPosition}
-          />
-        )}
         {activeWindows.includes('pythonEditor') && (
           <PythonEditorBoard
             windowId="pythonEditor"
             onMinimize={() => toggleWindow('pythonEditor')}
             iconPosition={iconPosition}
           />
+        )}
+        {activeWindows.includes('window7') && (
+          <div 
+            windowId="window7"
+            style={{ display: 'flex', height: '100%' }}
+          >
+            <div style={{ flex: 1 }}>
+              <NotesBoard
+                nodes={nodes}
+                edges={edges}
+                setNodes={setNodes}
+                setEdges={setEdges}
+                onMinimize={() => toggleWindow('window7')}
+                iconPosition={iconPosition}
+              />
+            </div>
+            <div style={{ width: '300px', padding: '20px' }}>
+              <LLMStreamHandler 
+                setNodes={setNodes}
+                setEdges={setEdges}
+                updateChat={updateChat}
+              />
+              <div style={{ marginTop: '20px' }}>
+                {chatHistory.map((message, index) => (
+                  <div key={index} style={{ margin: '10px 0' }}>
+                    {message}
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
         )}
       </WindowManager>
       <InputWindow onSubmit={handleTextSubmit} error={error} />

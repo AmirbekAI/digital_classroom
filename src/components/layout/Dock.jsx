@@ -123,6 +123,7 @@ const Dock = ({ activeWindows, toggleWindow, setIconPosition }) => {
   ];
 
   const handleIconClick = (iconId) => {
+    console.log('Icon clicked:', iconId);
     const iconRect = iconRefs.current[iconId]?.getBoundingClientRect();
     if (iconRect) {
       setIconPosition({
@@ -130,6 +131,7 @@ const Dock = ({ activeWindows, toggleWindow, setIconPosition }) => {
         y: iconRect.top
       });
     }
+    console.log('Before toggleWindow, activeWindows:', activeWindows);
     toggleWindow(iconId);
   };
 

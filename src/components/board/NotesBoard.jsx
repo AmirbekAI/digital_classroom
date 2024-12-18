@@ -22,18 +22,15 @@ const defaultEdgeOptions = {
 
 const proOptions = { hideAttribution: true };
 
-const NotesBoard = () => {
-  const [nodes, setNodes] = useState([]);
-  const [edges, setEdges] = useState([]);
-
+const NotesBoard = ({ nodes, edges, setNodes, setEdges }) => {
   const onNodesChange = useCallback(
     (changes) => setNodes((nds) => applyNodeChanges(changes, nds)),
-    []
+    [setNodes]
   );
 
   const onEdgesChange = useCallback(
     (changes) => setEdges((eds) => applyEdgeChanges(changes, eds)),
-    []
+    [setEdges]
   );
 
   const onConnect = useCallback((params) => {
@@ -56,7 +53,7 @@ const NotesBoard = () => {
     if (isValidConnection) {
       setEdges((eds) => addEdge(params, eds));
     }
-  }, []);
+  }, [setEdges]);
 
   const addNote = useCallback(() => {
     const id = `note-${Date.now()}`;
@@ -84,24 +81,26 @@ const NotesBoard = () => {
           ));
         },
         onDuplicate: (nodeId) => {
-          const originalNode = nodes.find(node => node.id === nodeId);
-          if (!originalNode) return;
-          
-          const duplicateId = `note-${Date.now()}`;
-          const duplicateNode = {
-            ...originalNode,
-            id: duplicateId,
-            position: {
-              x: originalNode.position.x + 20,
-              y: originalNode.position.y + 20
-            },
-            data: {
-              ...originalNode.data,
+          setNodes((nds) => {
+            const originalNode = nds.find(node => node.id === nodeId);
+            if (!originalNode) return nds;
+            
+            const duplicateId = `note-${Date.now()}`;
+            const duplicateNode = {
+              ...originalNode,
               id: duplicateId,
-              content: originalNode.data.content,
-            }
-          };
-          setNodes((nds) => [...nds, duplicateNode]);
+              position: {
+                x: originalNode.position.x + 20,
+                y: originalNode.position.y + 20
+              },
+              data: {
+                ...originalNode.data,
+                id: duplicateId,
+                content: originalNode.data.content,
+              }
+            };
+            return [...nds, duplicateNode];
+          });
         },
         onColorChange: (nodeId, newColor) => {
           setNodes((nds) =>
@@ -112,13 +111,13 @@ const NotesBoard = () => {
             )
           );
         },
-        onTextFormat: (type, value) => {
-          // Will implement this next if needed
-        },
       }
     };
     setNodes((nds) => [...nds, newNode]);
-  }, [nodes]);
+  }, [setNodes]);
+
+  console.log('Current nodes:', nodes);
+  console.log('Current edges:', edges);
 
   return (
     <div className="react-flow-wrapper">

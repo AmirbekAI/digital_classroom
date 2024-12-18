@@ -81,21 +81,27 @@ const createNodeLayout = (activeWindows) => {
 };
 
 const WindowManager = ({ children }) => {
-  const { activeWindows, removeWindow } = useLayout();
+  const { activeWindows, removeWindow, windowOrder } = useLayout();
   const [currentNode, setCurrentNode] = useState(null);
 
   const renderTile = useCallback((id, path) => {
+    console.log('Rendering tile:', id);
     const child = React.Children.toArray(children).find(
       child => child && child.props.windowId === id
     );
     
-    if (!child) return null;
+    console.log('Found child for', id, ':', child ? 'yes' : 'no');
+    
+    if (!child) {
+      console.log('No child found for window:', id);
+      return null;
+    }
 
     return (
       <MosaicWindow
         path={path}
         createNode={() => id}
-        title={ELEMENT_MAP[id].title}
+        title={ELEMENT_MAP[id]?.title || 'Window'}
         draggable={true}
         toolbarControls={<WindowControls id={id} removeWindow={removeWindow} />}
       >
@@ -105,17 +111,32 @@ const WindowManager = ({ children }) => {
   }, [children, removeWindow]);
 
   useEffect(() => {
-    setCurrentNode(createNodeLayout(activeWindows));
-  }, [activeWindows]);
+    console.log('WindowManager - ActiveWindows changed:', activeWindows);
+    console.log('WindowManager - Window Order:', windowOrder);
+    const newNode = createNodeLayout(activeWindows);
+    console.log('WindowManager - New node layout:', newNode);
+    setCurrentNode(newNode);
+  }, [activeWindows, windowOrder]);
 
-  if (!currentNode) return null;
+  // Add this to debug what's being rendered
+  useEffect(() => {
+    console.log('WindowManager - Current node:', currentNode);
+  }, [currentNode]);
+
+  if (!currentNode) {
+    console.log('WindowManager - No current node, returning null');
+    return null;
+  }
 
   return (
     <Container>
       <Mosaic
         renderTile={renderTile}
         value={currentNode}
-        onChange={setCurrentNode}
+        onChange={(newNode) => {
+          console.log('Mosaic onChange:', newNode);
+          setCurrentNode(newNode);
+        }}
         className="mosaic-blueprint-theme"
         resize={{ minimumPaneSizePercentage: 10, touchHandleWidth: 20 }}
       />
