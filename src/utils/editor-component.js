@@ -71,4 +71,15 @@ export class PythonEditor {
     setValue(code) {
         this.editor.setValue(code);
     }
+
+    insertLLMCode(llmCode) {
+        // Get current cursor position
+        const cursorPosition = this.editor.getCursorPosition();
+        
+        // Insert the code at cursor position
+        this.editor.session.insert(cursorPosition, llmCode);
+        
+        // Optionally format/indent the code
+        this.editor.commands.exec('indent', this.editor);
+    }
 } 

@@ -9,6 +9,8 @@ import NotesBoard from './components/board/NotesBoard';
 import PythonEditorBoard from './components/board/PythonEditorBoard';
 import { LayoutProvider, useLayout } from './contexts/LayoutContext';
 import WindowManager from './components/layout/WindowManager';
+import { AudioProvider } from './contexts/AudioContext';
+import VoiceControls from './components/common/VoiceControls';
 
 
 const AppContainer = styled.div`
@@ -89,7 +91,8 @@ const WindowManagerWrapper = ({ notes, handleTextSubmit, error }) => {
           </div>
         )}
       </WindowManager>
-      <InputWindow onSubmit={handleTextSubmit} error={error} />
+     
+      <VoiceControls />
       <Dock 
         activeWindows={activeWindows} 
         toggleWindow={toggleWindow}
@@ -122,14 +125,16 @@ function App() {
 
   return (
     <LayoutProvider>
-      <AppContainer>
-        <GlobalStyles />
-        <WindowManagerWrapper 
-          notes={notes}
-          handleTextSubmit={handleTextSubmit}
-          error={error}
-        />
-      </AppContainer>
+      <AudioProvider>
+        <AppContainer>
+          <GlobalStyles />
+          <WindowManagerWrapper 
+            notes={notes}
+            handleTextSubmit={handleTextSubmit}
+            error={error}
+          />
+        </AppContainer>
+      </AudioProvider>
     </LayoutProvider>
   );
 }
