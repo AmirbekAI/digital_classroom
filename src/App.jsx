@@ -9,7 +9,7 @@ import NotesBoard from './components/board/NotesBoard';
 import PythonEditorBoard from './components/board/PythonEditorBoard';
 import { LayoutProvider, useLayout } from './contexts/LayoutContext';
 import WindowManager from './components/layout/WindowManager';
-import LLMStreamHandler from './components/LLMStreamHandler';
+
 
 const AppContainer = styled.div`
   width: 100vw;
@@ -24,6 +24,13 @@ const WindowManagerWrapper = ({ notes, handleTextSubmit, error }) => {
   const [nodes, setNodes] = useState([]);
   const [edges, setEdges] = useState([]);
   const [chatHistory, setChatHistory] = useState([]);
+  const [reactFlowInstance, setReactFlowInstance] = useState(null);
+
+  useEffect(() => {
+    if (!activeWindows.includes('quadBoard')) {
+      addWindow('quadBoard');
+    }
+  }, []);
 
   useEffect(() => {
     console.log('WindowManagerWrapper - activeWindows changed:', activeWindows);
@@ -41,6 +48,8 @@ const WindowManagerWrapper = ({ notes, handleTextSubmit, error }) => {
   const updateChat = (message) => {
     setChatHistory(prev => [...prev, message]);
   };
+
+  console.log("WindowManagerWrapper received notes:", notes);
 
   return (
     <>
@@ -73,22 +82,10 @@ const WindowManagerWrapper = ({ notes, handleTextSubmit, error }) => {
                 setEdges={setEdges}
                 onMinimize={() => toggleWindow('window7')}
                 iconPosition={iconPosition}
+                setReactFlowInstance={setReactFlowInstance}
               />
             </div>
-            <div style={{ width: '300px', padding: '20px' }}>
-              <LLMStreamHandler 
-                setNodes={setNodes}
-                setEdges={setEdges}
-                updateChat={updateChat}
-              />
-              <div style={{ marginTop: '20px' }}>
-                {chatHistory.map((message, index) => (
-                  <div key={index} style={{ margin: '10px 0' }}>
-                    {message}
-                  </div>
-                ))}
-              </div>
-            </div>
+           
           </div>
         )}
       </WindowManager>
@@ -109,8 +106,14 @@ function App() {
   const handleTextSubmit = async (text) => {
     try {
       setError(null);
+      console.log("Submitting text:", text);
       const generatedNotes = await generateNotes(text);
-      setNotes(prevNotes => [...prevNotes, ...generatedNotes]);
+      console.log("Generated notes:", generatedNotes);
+      setNotes(prevNotes => {
+        const newNotes = [...prevNotes, ...generatedNotes];
+        console.log("Updated notes state:", newNotes);
+        return newNotes;
+      });
     } catch (error) {
       console.error('Error:', error);
       setError('Failed to generate notes. Please try again.');

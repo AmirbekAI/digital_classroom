@@ -85,15 +85,15 @@ const WindowManager = ({ children }) => {
   const [currentNode, setCurrentNode] = useState(null);
 
   const renderTile = useCallback((id, path) => {
-    console.log('Rendering tile:', id);
+    
     const child = React.Children.toArray(children).find(
       child => child && child.props.windowId === id
     );
     
-    console.log('Found child for', id, ':', child ? 'yes' : 'no');
+    
     
     if (!child) {
-      console.log('No child found for window:', id);
+      
       return null;
     }
 
@@ -120,11 +120,11 @@ const WindowManager = ({ children }) => {
 
   // Add this to debug what's being rendered
   useEffect(() => {
-    console.log('WindowManager - Current node:', currentNode);
+    
   }, [currentNode]);
 
   if (!currentNode) {
-    console.log('WindowManager - No current node, returning null');
+    
     return null;
   }
 
@@ -134,7 +134,7 @@ const WindowManager = ({ children }) => {
         renderTile={renderTile}
         value={currentNode}
         onChange={(newNode) => {
-          console.log('Mosaic onChange:', newNode);
+          
           setCurrentNode(newNode);
         }}
         className="mosaic-blueprint-theme"

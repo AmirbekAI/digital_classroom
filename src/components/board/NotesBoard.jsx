@@ -7,7 +7,7 @@ import ReactFlow, {
   applyNodeChanges,
 } from 'reactflow';
 import 'reactflow/dist/style.css';
-import { useState, useCallback } from 'react';
+import { useState, useCallback, useEffect } from 'react';
 import StickyNote from './StickyNote';
 import { Plus } from "@phosphor-icons/react";
 import './NotesBoard.css';
@@ -22,7 +22,9 @@ const defaultEdgeOptions = {
 
 const proOptions = { hideAttribution: true };
 
-const NotesBoard = ({ nodes, edges, setNodes, setEdges }) => {
+const NotesBoard = ({ nodes, edges, setNodes, setEdges, setReactFlowInstance }) => {
+  const [reactFlowInstance, setLocalReactFlowInstance] = useState(null);
+
   const onNodesChange = useCallback(
     (changes) => setNodes((nds) => applyNodeChanges(changes, nds)),
     [setNodes]
@@ -116,8 +118,15 @@ const NotesBoard = ({ nodes, edges, setNodes, setEdges }) => {
     setNodes((nds) => [...nds, newNode]);
   }, [setNodes]);
 
-  console.log('Current nodes:', nodes);
-  console.log('Current edges:', edges);
+  const handleInit = useCallback((instance) => {
+    console.log("ReactFlow instance initialized:", instance);
+    setLocalReactFlowInstance(instance);
+    setReactFlowInstance(instance);
+  }, [setReactFlowInstance]);
+
+  useEffect(() => {
+    console.log("Local ReactFlow instance:", reactFlowInstance);
+  }, [reactFlowInstance]);
 
   return (
     <div className="react-flow-wrapper">
@@ -127,6 +136,7 @@ const NotesBoard = ({ nodes, edges, setNodes, setEdges }) => {
         onNodesChange={onNodesChange}
         onEdgesChange={onEdgesChange}
         onConnect={onConnect}
+        onInit={handleInit}
         nodeTypes={nodeTypes}
         defaultEdgeOptions={defaultEdgeOptions}
         proOptions={proOptions}

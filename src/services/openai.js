@@ -14,12 +14,14 @@ const openai = new OpenAI({
 
 export const generateNotes = async (text) => {
   try {
+    console.log("Generating notes for text:", text);
+    
     const response = await openai.chat.completions.create({
       model: "gpt-3.5-turbo",
       messages: [
         {
           role: "system",
-          content: "You are a note generator. Convert the given text into important notes. It is like when tutors speak and while speaking write on a board. Whenever you detect that a new concept or topic is being introduced first return a name for that concept in the form of <div class='note-title'><h2><strong>Name of the title</strong></h2></div> and then the notes. Return ONLY a JSON array of objects, where each object has 'content' property. Example format: [{\"content\":\"First note\"},{\"content\":\"Second note\"}]"
+          content: "You are a note generator. Convert the given text into important notes. Return ONLY a JSON array of objects, where each object has a 'content' property. Example format: [{\"content\":\"First note\"},{\"content\":\"Second note\"}]. Do not include any additional text or formatting in your response."
         },
         {
           role: "user",
@@ -30,14 +32,26 @@ export const generateNotes = async (text) => {
 
     let content = response.choices[0].message.content;
     
-    // Clean up the response if it contains markdown or extra characters
+    // Clean up the response
+    content = content.trim();
+    
+    // Remove any markdown formatting if present
     if (content.includes('```')) {
       content = content.replace(/```json\n?|\n?```/g, '');
     }
-    content = content.trim();
 
-    const parsedNotes = JSON.parse(content);
-    return parsedNotes;
+    // Log the content before parsing
+    console.log("Content before parsing:", content);
+
+    try {
+      const parsedNotes = JSON.parse(content);
+      console.log("Successfully parsed notes:", parsedNotes);
+      return parsedNotes;
+    } catch (parseError) {
+      console.error("JSON Parse Error. Content:", content);
+      console.error("Parse Error:", parseError);
+      throw new Error(`Failed to parse JSON response: ${parseError.message}`);
+    }
   } catch (error) {
     console.error('Error generating notes:', error);
     throw error;

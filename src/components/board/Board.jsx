@@ -1,5 +1,4 @@
 import styled from 'styled-components';
-
 import Note from './Note.jsx';
 import 'react-resizable/css/styles.css';
 import { useState } from 'react';
@@ -12,7 +11,6 @@ const colors = {
   white: 'rgb(255, 255, 255)'    // White
 };
 
-// Convert BoardWindow to use motion
 const BoardWindow = styled.div`
   background: ${colors.white};
   border-radius: 0;
@@ -56,14 +54,17 @@ const BoardContainer = styled.div`
 `;
 
 const Board = ({ notes }) => {
+  console.log("Board received notes:", notes);
+
   return (
     <BoardWindow>
       <BoardContainer>
-        {notes.map((note, index) => (
+        {Array.isArray(notes) && notes.map((note, index) => (
           <Note
             key={index}
             content={note.content}
-            index={index}
+            position={note.position}
+            color={note.color}
           />
         ))}
       </BoardContainer>

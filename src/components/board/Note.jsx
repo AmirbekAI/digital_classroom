@@ -54,6 +54,8 @@ const NoteContent = styled.p`
 `;
 
 const Note = ({ content, index }) => {
+  console.log("Note rendering with content:", content);
+  
   return (
     <NoteContainer
       initial={{ opacity: 0, x: -50 }}
