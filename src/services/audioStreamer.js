@@ -1,6 +1,7 @@
 export class AudioStreamer {
-    constructor(wsHost = 'localhost:8000') {
+    constructor(wsHost = 'localhost:8000', pythonEditor = null) {
         this.wsHost = wsHost;
+        this.pythonEditor = pythonEditor;
         this.ws = null;
         this.mediaRecorder = null;
         this.audioContext = null;
@@ -52,8 +53,23 @@ export class AudioStreamer {
     }
 
     displayMessage(message) {
-        // This will be overridden by the context
         console.log('Message received:', message);
+        
+        try {
+            // If message is a string, try to parse it as JSON
+            const parsedMessage = typeof message === 'string' ? JSON.parse(message) : message;
+            
+            // Check if the message is a code generation operation
+            if (parsedMessage.operation === 'CODE_GENERATION' && parsedMessage.details && this.pythonEditor) {
+                // Insert the code into the editor
+                this.pythonEditor.insertLLMCode(parsedMessage.details);
+            } else if (parsedMessage.operation === 'NOTES' && parsedMessage.details){
+                console.log(parsedMessage.details)
+            }
+        } catch (error) {
+            // If parsing fails, treat it as a regular message
+            console.log('Regular message:', message);
+        }
     }
 
     updateStatus(message, isConnected) {

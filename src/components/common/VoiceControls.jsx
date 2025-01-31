@@ -50,18 +50,34 @@ const InterruptButton = styled(Button)`
 `;
 
 const VoiceControls = () => {
-    const { isRecording, status, startRecording, stopRecording, sendInterrupt } = useAudio();
+    const { isRecording, startRecording, stopRecording, sendInterrupt } = useAudio();
+
+    const handleStartClick = async () => {
+        try {
+            await startRecording();
+        } catch (error) {
+            console.error('Failed to start recording:', error);
+        }
+    };
+
+    const handleStopClick = async () => {
+        try {
+            await stopRecording();
+        } catch (error) {
+            console.error('Failed to stop recording:', error);
+        }
+    };
 
     return (
         <ControlsContainer>
             <StartButton 
-                onClick={startRecording} 
+                onClick={handleStartClick} 
                 disabled={isRecording}
             >
                 Start Recording
             </StartButton>
             <StopButton 
-                onClick={stopRecording} 
+                onClick={handleStopClick} 
                 disabled={!isRecording}
             >
                 Stop Recording
