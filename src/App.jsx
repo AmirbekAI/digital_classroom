@@ -1,15 +1,14 @@
 import React, { useState, useEffect } from 'react';
 import styled from 'styled-components';
 import Board from './components/board/Board';
-import InputWindow from './components/common/Input/InputWindow';
 import Dock from './components/layout/Dock';
-import { generateNotes } from './services/openai';
+
 import GlobalStyles from './styles/GlobalStyles';
 import NotesBoard from './components/board/NotesBoard';
 import PythonEditorBoard from './components/board/PythonEditorBoard';
 import { LayoutProvider, useLayout } from './contexts/LayoutContext';
 import WindowManager from './components/layout/WindowManager';
-import { AudioProvider } from './contexts/AudioContext';
+import { AudioProvider, useAudio } from './contexts/AudioContext';
 import VoiceControls from './components/common/VoiceControls';
 
 
@@ -20,13 +19,18 @@ const AppContainer = styled.div`
   overflow: hidden;
 `;
 
-const WindowManagerWrapper = ({ notes, handleTextSubmit, error }) => {
+const WindowManagerWrapper = () => {
   const { activeWindows, addWindow, removeWindow } = useLayout();
+  const { notes } = useAudio();
   const [iconPosition, setIconPosition] = useState(null);
   const [nodes, setNodes] = useState([]);
   const [edges, setEdges] = useState([]);
   const [chatHistory, setChatHistory] = useState([]);
   const [reactFlowInstance, setReactFlowInstance] = useState(null);
+
+  useEffect(() => {
+    console.log("Notes in WindowManagerWrapper:", notes);
+  }, [notes]);
 
   useEffect(() => {
     if (!activeWindows.includes('quadBoard')) {
@@ -59,7 +63,7 @@ const WindowManagerWrapper = ({ notes, handleTextSubmit, error }) => {
         {activeWindows.includes('quadBoard') && (
           <Board 
             windowId="quadBoard"
-            notes={notes} 
+            notes={notes || []}
             onMinimize={() => toggleWindow('quadBoard')}
             iconPosition={iconPosition}
           />
@@ -103,25 +107,7 @@ const WindowManagerWrapper = ({ notes, handleTextSubmit, error }) => {
 };
 
 function App() {
-  const [notes, setNotes] = useState([]);
   const [error, setError] = useState(null);
-
-  const handleTextSubmit = async (text) => {
-    try {
-      setError(null);
-      console.log("Submitting text:", text);
-      const generatedNotes = await generateNotes(text);
-      console.log("Generated notes:", generatedNotes);
-      setNotes(prevNotes => {
-        const newNotes = [...prevNotes, ...generatedNotes];
-        console.log("Updated notes state:", newNotes);
-        return newNotes;
-      });
-    } catch (error) {
-      console.error('Error:', error);
-      setError('Failed to generate notes. Please try again.');
-    }
-  };
 
   return (
     <LayoutProvider>
@@ -129,9 +115,7 @@ function App() {
         <AppContainer>
           <GlobalStyles />
           <WindowManagerWrapper 
-            notes={notes}
-            handleTextSubmit={handleTextSubmit}
-            error={error}
+            
           />
         </AppContainer>
       </AudioProvider>

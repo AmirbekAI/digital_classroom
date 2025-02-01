@@ -9,6 +9,7 @@ export const AudioProvider = ({ children }) => {
     const [isRecording, setIsRecording] = useState(false);
     const [status, setStatus] = useState('Disconnected');
     const [messages, setMessages] = useState([]);
+    const [notes, setNotes] = useState([]);
 
     useEffect(() => {
         // Create audio streamer immediately without waiting for editor
@@ -19,15 +20,32 @@ export const AudioProvider = ({ children }) => {
             
             try {
                 const parsedMessage = typeof message === 'string' ? JSON.parse(message) : message;
+                console.log("Processing message in AudioContext:", parsedMessage);
+                
                 if (parsedMessage.operation === 'CODE_GENERATION' && parsedMessage.details) {
-                    // Try to get editor element when needed
                     const editorElement = document.getElementById('editor');
                     if (editorElement) {
                         const editor = new PythonEditor();
                         editor.insertLLMCode(parsedMessage.details);
                     }
+                } else if (parsedMessage.operation === 'NOTES' && parsedMessage.result) {
+                    // Convert the result string into a note object
+                    const noteContent = parsedMessage.result;
+                    const newNote = {
+                        content: noteContent,
+                        position: { x: 0, y: 0 }, // Default position
+                        color: '#6EEDC8' // Default color (mint)
+                    };
+                    
+                    console.log("Adding new note:", newNote);
+                    setNotes(prev => {
+                        const newNotes = [...prev, newNote];
+                        console.log("Updated notes array:", newNotes);
+                        return newNotes;
+                    });
                 }
             } catch (error) {
+                console.error('Error processing message:', error);
                 console.log('Regular message:', message);
             }
         };
@@ -82,6 +100,7 @@ export const AudioProvider = ({ children }) => {
             isRecording,
             status,
             messages,
+            notes,
             startRecording,
             stopRecording,
             sendInterrupt
