@@ -1,22 +1,22 @@
 import React, { createContext, useContext, useEffect, useState } from 'react';
 import { AudioStreamer } from '../services/audioStreamer';
 import { PythonEditor } from '../utils/editor-component';
+import { createGraphFromLLMData } from '../utils/graphGenerator';
 
 const AudioContext = createContext();
 
-export const AudioProvider = ({ children }) => {
+export const AudioProvider = ({ children, setNodes, setEdges, setNotes }) => {
     const [audioStreamer, setAudioStreamer] = useState(null);
     const [isRecording, setIsRecording] = useState(false);
     const [status, setStatus] = useState('Disconnected');
-    const [messages, setMessages] = useState([]);
-    const [notes, setNotes] = useState([]);
+    
+    
 
     useEffect(() => {
         // Create audio streamer immediately without waiting for editor
         const streamer = new AudioStreamer('localhost:8000');
         
         streamer.displayMessage = (message) => {
-            setMessages(prev => [...prev, message]);
             
             try {
                 const parsedMessage = typeof message === 'string' ? JSON.parse(message) : message;
@@ -43,6 +43,10 @@ export const AudioProvider = ({ children }) => {
                         console.log("Updated notes array:", newNotes);
                         return newNotes;
                     });
+                } else if (parsedMessage.operation === "GRAPH" && parsedMessage.details) {
+
+                   
+                    createGraphFromLLMData(parsedMessage.details, setNodes, setEdges);
                 }
             } catch (error) {
                 console.error('Error processing message:', error);
@@ -99,8 +103,6 @@ export const AudioProvider = ({ children }) => {
         <AudioContext.Provider value={{
             isRecording,
             status,
-            messages,
-            notes,
             startRecording,
             stopRecording,
             sendInterrupt

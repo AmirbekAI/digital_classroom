@@ -19,13 +19,10 @@ const AppContainer = styled.div`
   overflow: hidden;
 `;
 
-const WindowManagerWrapper = () => {
+const WindowManagerWrapper = ({ nodes, edges, setNodes, setEdges, notes }) => {
   const { activeWindows, addWindow, removeWindow } = useLayout();
-  const { notes } = useAudio();
+  
   const [iconPosition, setIconPosition] = useState(null);
-  const [nodes, setNodes] = useState([]);
-  const [edges, setEdges] = useState([]);
-  const [chatHistory, setChatHistory] = useState([]);
   const [reactFlowInstance, setReactFlowInstance] = useState(null);
 
   useEffect(() => {
@@ -51,9 +48,6 @@ const WindowManagerWrapper = () => {
     }
   };
 
-  const updateChat = (message) => {
-    setChatHistory(prev => [...prev, message]);
-  };
 
   console.log("WindowManagerWrapper received notes:", notes);
 
@@ -108,14 +102,21 @@ const WindowManagerWrapper = () => {
 
 function App() {
   const [error, setError] = useState(null);
+  const [nodes, setNodes] = useState([]);  // Single source of truth for nodes
+  const [edges, setEdges] = useState([]); 
+  const [notes, setNotes] = useState([]);  // Single source of truth for edges
 
   return (
     <LayoutProvider>
-      <AudioProvider>
+      <AudioProvider setNodes={setNodes} setEdges={setEdges} setNotes={setNotes}>
         <AppContainer>
           <GlobalStyles />
           <WindowManagerWrapper 
-            
+            nodes={nodes}
+            edges={edges}
+            setNodes={setNodes}
+            setEdges={setEdges}
+            notes={notes}
           />
         </AppContainer>
       </AudioProvider>
