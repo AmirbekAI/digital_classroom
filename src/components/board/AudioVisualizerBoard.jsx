@@ -1,7 +1,7 @@
 import React, { useEffect, useState, useRef } from 'react';
 import styled from 'styled-components';
 import { motion } from 'framer-motion';
-import { SpeakerHigh, Microphone } from "@phosphor-icons/react";
+import { SpeakerHigh, Microphone, Play, Stop, X } from "@phosphor-icons/react";
 import { useAudio } from '../../contexts/AudioContext';
 
 const colors = {
@@ -108,14 +108,49 @@ const StatusDot = styled.div`
   background-color: ${props => props.active ? '#4CAF50' : '#F44336'};
 `;
 
+const ControlsContainer = styled.div`
+  display: flex;
+  justify-content: center;
+  gap: 16px;
+  margin-top: 24px;
+  width: 100%;
+`;
+
+const ControlButton = styled(motion.button)`
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: ${props => props.disabled ? colors.darkGray : props.$color || colors.navy};
+  color: ${colors.white};
+  border: none;
+  border-radius: 8px;
+  padding: 10px 16px;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: ${props => props.disabled ? 'not-allowed' : 'pointer'};
+  opacity: ${props => props.disabled ? 0.6 : 1};
+  box-shadow: 0 2px 4px rgba(43, 72, 111, 0.2);
+  transition: all 0.2s ease;
+
+  &:hover:not(:disabled) {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 8px rgba(43, 72, 111, 0.3);
+  }
+
+  svg {
+    margin-right: 8px;
+  }
+`;
+
 const AudioVisualizerBoard = () => {
-  const { isRecording, status, audioStreamer } = useAudio();
+  const { isRecording, status, startRecording, stopRecording, sendInterrupt, audioStreamer } = useAudio();
   const [audioLevel, setAudioLevel] = useState(0);
   const audioContextRef = useRef(null);
   const analyserRef = useRef(null);
   const micStreamRef = useRef(null);
   const animationFrameRef = useRef(null);
   const [isAudioActive, setIsAudioActive] = useState(false);
+  const [isProcessing, setIsProcessing] = useState(false);
 
   // Initialize audio analyzer for microphone input
   useEffect(() => {
@@ -441,6 +476,29 @@ const AudioVisualizerBoard = () => {
     });
   };
 
+  // Handle recording controls
+  const handleStartRecording = async () => {
+    setIsProcessing(true);
+    try {
+      await startRecording();
+    } finally {
+      setIsProcessing(false);
+    }
+  };
+
+  const handleStopRecording = async () => {
+    setIsProcessing(true);
+    try {
+      await stopRecording();
+    } finally {
+      setIsProcessing(false);
+    }
+  };
+
+  const handleInterrupt = () => {
+    sendInterrupt();
+  };
+
   return (
     <BoardWindow>
       <BoardContent>
@@ -474,6 +532,36 @@ const AudioVisualizerBoard = () => {
             </VisualizerCircle>
           </VisualizerRings>
         </VisualizerContainer>
+
+        <ControlsContainer>
+          <ControlButton 
+            $color="#4CAF50"
+            onClick={handleStartRecording}
+            disabled={isRecording || isProcessing}
+            whileTap={{ scale: 0.95 }}
+          >
+            <Play weight="fill" size={18} /> Start Recording
+          </ControlButton>
+          
+          <ControlButton 
+            $color="#F44336"
+            onClick={handleStopRecording}
+            disabled={!isRecording || isProcessing}
+            whileTap={{ scale: 0.95 }}
+          >
+            <Stop weight="fill" size={18} /> Stop Recording
+          </ControlButton>
+          
+          <ControlButton 
+            $color="#FF9800"
+            onClick={handleInterrupt}
+            disabled={!isRecording}
+            whileTap={{ scale: 0.95 }}
+          >
+            <X weight="bold" size={18} /> Interrupt
+          </ControlButton>
+        </ControlsContainer>
+        
         <StatusIndicator>
           <StatusDot active={isRecording || isAudioActive} />
           {status}

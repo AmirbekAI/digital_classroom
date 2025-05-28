@@ -10,8 +10,6 @@ import AudioVisualizerBoard from './components/board/AudioVisualizerBoard';
 import { LayoutProvider, useLayout } from './contexts/LayoutContext';
 import WindowManager from './components/layout/WindowManager';
 import { AudioProvider, useAudio } from './contexts/AudioContext';
-import VoiceControls from './components/common/VoiceControls';
-
 
 const AppContainer = styled.div`
   width: 100vw;
@@ -97,8 +95,7 @@ const WindowManagerWrapper = ({ nodes, edges, setNodes, setEdges, notes }) => {
           </div>
         )}
       </WindowManager>
-     
-      <VoiceControls />
+      
       <Dock 
         activeWindows={activeWindows} 
         toggleWindow={toggleWindow}
