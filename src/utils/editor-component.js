@@ -1,9 +1,25 @@
 import ace from 'ace-builds';
+import 'ace-builds/src-noconflict/ext-language_tools';
+import 'ace-builds/src-noconflict/ext-searchbox';
+import 'ace-builds/src-noconflict/ext-error_marker';
 
 export class PythonEditor {
     constructor(options = {}) {
         this.options = {
-            defaultCode: 'print("Hello, World!")',
+            defaultCode: `# Welcome to the Python Editor
+# Try running this sample code:
+
+def greet(name):
+    """Returns a greeting message"""
+    return f"Hello, {name}!"
+
+# Call the function
+message = greet("World")
+print(message)
+
+# Try some math
+result = 42 * 3.14
+print(f"The answer is: {result}")`,
             ...options
         };
         
@@ -17,13 +33,51 @@ export class PythonEditor {
         this.editor.setTheme("ace/theme/monokai");
         this.editor.session.setMode("ace/mode/python");
         this.editor.setValue(this.options.defaultCode);
+        
+        // Enable advanced features
         this.editor.setOptions({
-            fontSize: "16px",
-            fontFamily: "Consolas, Monaco, Menlo, monospace",
+            fontSize: "14px",
+            fontFamily: "'Fira Code', 'JetBrains Mono', Consolas, Monaco, Menlo, monospace",
+            enableBasicAutocompletion: true,
+            enableLiveAutocompletion: true,
+            enableSnippets: true,
+            showLineNumbers: true,
+            showGutter: true,
             highlightActiveLine: true,
             showPrintMargin: false,
-            wrap: true
+            wrap: true,
+            tabSize: 4,
+            useSoftTabs: true,
+            scrollPastEnd: 0.5,
+            animatedScroll: true,
+            fadeFoldWidgets: true,
+            showFoldWidgets: true,
+            showInvisibles: false,
+            behavioursEnabled: true,
+            cursorStyle: 'ace'
         });
+        
+        // Add keyboard shortcuts
+        this.editor.commands.addCommand({
+            name: 'run',
+            bindKey: {win: 'Ctrl-Enter', mac: 'Command-Enter'},
+            exec: () => this.runCode()
+        });
+        
+        this.editor.commands.addCommand({
+            name: 'save',
+            bindKey: {win: 'Ctrl-S', mac: 'Command-S'},
+            exec: () => {
+                // Dispatch a custom event that can be listened to in the component
+                const event = new CustomEvent('editor:save');
+                document.dispatchEvent(event);
+            }
+        });
+        
+        // Focus the editor
+        setTimeout(() => {
+            this.editor.focus();
+        }, 100);
     }
 
     async initializePyodide() {
@@ -70,6 +124,33 @@ export class PythonEditor {
 
     setValue(code) {
         this.editor.setValue(code);
+        this.editor.clearSelection();
+        this.editor.moveCursorTo(0, 0);
+    }
+    
+    setTheme(theme) {
+        this.editor.setTheme(`ace/theme/${theme}`);
+    }
+    
+    formatCode() {
+        // A simple formatter that adjusts indentation
+        // In a real app, you might use a more sophisticated formatter
+        try {
+            const session = this.editor.getSession();
+            for (let i = 0; i < session.getLength(); i++) {
+                session.indentRows(i, i, "\t");
+            }
+        } catch (e) {
+            console.error("Error formatting code:", e);
+        }
+    }
+    
+    getCursorPosition() {
+        return this.editor.getCursorPosition();
+    }
+    
+    focus() {
+        this.editor.focus();
     }
 
     insertLLMCode(llmCode) {
