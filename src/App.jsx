@@ -7,6 +7,8 @@ import GlobalStyles from './styles/GlobalStyles';
 import NotesBoard from './components/board/NotesBoard';
 import PythonEditorBoard from './components/board/PythonEditorBoard';
 import AudioVisualizerBoard from './components/board/AudioVisualizerBoard';
+import WelcomeScreen from './components/common/WelcomeScreen';
+import LoadingIndicator from './components/common/LoadingIndicator';
 import { LayoutProvider, useLayout } from './contexts/LayoutContext';
 import WindowManager from './components/layout/WindowManager';
 import { AudioProvider, useAudio } from './contexts/AudioContext';
@@ -16,6 +18,7 @@ const AppContainer = styled.div`
   height: 100vh;
   position: relative;
   overflow: hidden;
+  background: linear-gradient(135deg, #f5f7fa 0%, #e4e8f0 100%);
 `;
 
 const WindowManagerWrapper = ({ nodes, edges, setNodes, setEdges, notes }) => {
@@ -23,6 +26,23 @@ const WindowManagerWrapper = ({ nodes, edges, setNodes, setEdges, notes }) => {
   
   const [iconPosition, setIconPosition] = useState(null);
   const [reactFlowInstance, setReactFlowInstance] = useState(null);
+  const [showWelcome, setShowWelcome] = useState(false);
+  const [isLoading, setIsLoading] = useState(true);
+
+  useEffect(() => {
+    // Check if first-time user
+    const hasSeenWelcome = localStorage.getItem('welcomeScreenSeen');
+    if (!hasSeenWelcome) {
+      setShowWelcome(true);
+    }
+    
+    // Simulate loading time
+    const timer = setTimeout(() => {
+      setIsLoading(false);
+    }, 1500);
+    
+    return () => clearTimeout(timer);
+  }, []);
 
   useEffect(() => {
     console.log("Notes in WindowManagerWrapper:", notes);
@@ -47,11 +67,17 @@ const WindowManagerWrapper = ({ nodes, edges, setNodes, setEdges, notes }) => {
     }
   };
 
-
   console.log("WindowManagerWrapper received notes:", notes);
+
+  if (isLoading) {
+    return <LoadingIndicator message="Initializing QuadBoard..." />;
+  }
 
   return (
     <>
+      {showWelcome && (
+        <WelcomeScreen onClose={() => setShowWelcome(false)} />
+      )}
       <WindowManager>
         {activeWindows.includes('quadBoard') && (
           <Board 
@@ -91,7 +117,6 @@ const WindowManagerWrapper = ({ nodes, edges, setNodes, setEdges, notes }) => {
                 setReactFlowInstance={setReactFlowInstance}
               />
             </div>
-           
           </div>
         )}
       </WindowManager>
