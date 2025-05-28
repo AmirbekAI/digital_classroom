@@ -6,12 +6,13 @@ export const LayoutProvider = ({ children }) => {
   const [activeWindows, setActiveWindows] = useState([]);
   const [sizes, setSizes] = useState({
     horizontal: [50, 50],
-    vertical: [50, 50]
+    vertical: [33, 33, 34]  // Updated for three vertical sections
   });
   
   const [windowOrder, setWindowOrder] = useState({
     left: null,
     rightTop: null,
+    rightMiddle: null,  // New middle position
     rightBottom: null
   });
 
@@ -34,6 +35,8 @@ export const LayoutProvider = ({ children }) => {
         newOrder = { ...prev, left: windowId };
       } else if (!prev.rightTop) {
         newOrder = { ...prev, rightTop: windowId };
+      } else if (!prev.rightMiddle) {
+        newOrder = { ...prev, rightMiddle: windowId };
       } else if (!prev.rightBottom) {
         newOrder = { ...prev, rightBottom: windowId };
       }
@@ -56,10 +59,15 @@ export const LayoutProvider = ({ children }) => {
       const newOrder = { ...prev };
       if (prev.left === windowId) {
         newOrder.left = prev.rightTop;
-        newOrder.rightTop = prev.rightBottom;
+        newOrder.rightTop = prev.rightMiddle;
+        newOrder.rightMiddle = prev.rightBottom;
         newOrder.rightBottom = null;
       } else if (prev.rightTop === windowId) {
-        newOrder.rightTop = prev.rightBottom;
+        newOrder.rightTop = prev.rightMiddle;
+        newOrder.rightMiddle = prev.rightBottom;
+        newOrder.rightBottom = null;
+      } else if (prev.rightMiddle === windowId) {
+        newOrder.rightMiddle = prev.rightBottom;
         newOrder.rightBottom = null;
       } else if (prev.rightBottom === windowId) {
         newOrder.rightBottom = null;

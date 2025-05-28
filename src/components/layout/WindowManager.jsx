@@ -23,6 +23,10 @@ const ELEMENT_MAP = {
   pythonEditor: {
     title: 'Python Editor',
     component: props => props.children
+  },
+  audioVisualizer: {
+    title: 'Audio Visualizer',
+    component: props => props.children
   }
 };
 
@@ -67,14 +71,33 @@ const createNodeLayout = (activeWindows) => {
       splitPercentage: 50
     };
   }
+  if (activeWindows.length === 3) {
+    return {
+      direction: 'row',
+      first: activeWindows[0],
+      second: {
+        direction: 'column',
+        first: activeWindows[1],
+        second: activeWindows[2],
+        splitPercentage: 50
+      },
+      splitPercentage: 50
+    };
+  }
+  // Handle 4 windows - left panel and 3 stacked windows on the right
   return {
     direction: 'row',
     first: activeWindows[0],
     second: {
       direction: 'column',
       first: activeWindows[1],
-      second: activeWindows[2],
-      splitPercentage: 50
+      second: {
+        direction: 'column',
+        first: activeWindows[2],
+        second: activeWindows[3],
+        splitPercentage: 50
+      },
+      splitPercentage: 33
     },
     splitPercentage: 50
   };

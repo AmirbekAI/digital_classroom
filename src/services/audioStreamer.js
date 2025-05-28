@@ -364,4 +364,9 @@ export class AudioStreamer {
             }
         }
     }
+}
+
+// Expose AudioStreamer globally for the visualizer to access
+if (typeof window !== 'undefined') {
+    window.AudioStreamer = AudioStreamer;
 } 

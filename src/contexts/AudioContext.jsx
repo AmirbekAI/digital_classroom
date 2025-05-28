@@ -105,7 +105,8 @@ export const AudioProvider = ({ children, setNodes, setEdges, setNotes }) => {
             status,
             startRecording,
             stopRecording,
-            sendInterrupt
+            sendInterrupt,
+            audioStreamer
         }}>
             {children}
         </AudioContext.Provider>

@@ -6,6 +6,7 @@ import Dock from './components/layout/Dock';
 import GlobalStyles from './styles/GlobalStyles';
 import NotesBoard from './components/board/NotesBoard';
 import PythonEditorBoard from './components/board/PythonEditorBoard';
+import AudioVisualizerBoard from './components/board/AudioVisualizerBoard';
 import { LayoutProvider, useLayout } from './contexts/LayoutContext';
 import WindowManager from './components/layout/WindowManager';
 import { AudioProvider, useAudio } from './contexts/AudioContext';
@@ -66,6 +67,13 @@ const WindowManagerWrapper = ({ nodes, edges, setNodes, setEdges, notes }) => {
           <PythonEditorBoard
             windowId="pythonEditor"
             onMinimize={() => toggleWindow('pythonEditor')}
+            iconPosition={iconPosition}
+          />
+        )}
+        {activeWindows.includes('audioVisualizer') && (
+          <AudioVisualizerBoard
+            windowId="audioVisualizer"
+            onMinimize={() => toggleWindow('audioVisualizer')}
             iconPosition={iconPosition}
           />
         )}

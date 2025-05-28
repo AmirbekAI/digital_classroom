@@ -9,7 +9,8 @@ import {
   Calculator,
   ChatCircleDots,
   Clock,
-  Notebook
+  Notebook,
+  SpeakerHigh
 } from "@phosphor-icons/react";
 
 const colors = {
@@ -99,6 +100,11 @@ const Dock = ({ activeWindows, toggleWindow, setIconPosition }) => {
       id: 'pythonEditor', 
       icon: <Calculator weight="duotone" />, 
       label: 'Python Editor'
+    },
+    { 
+      id: 'audioVisualizer', 
+      icon: <SpeakerHigh weight="duotone" />, 
+      label: 'Audio Visualizer'
     },
     { 
       id: 'window5', 
