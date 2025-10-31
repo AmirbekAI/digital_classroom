@@ -87,10 +87,16 @@ const IconContainer = styled.div`
   gap: 16px;
 `;
 
-const StatusIndicator = styled.div`
+const StatusContainer = styled.div`
   position: absolute;
   top: 20px;
   right: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+`;
+
+const StatusIndicator = styled.div`
   font-size: 0.8rem;
   color: ${colors.navy};
   background: rgba(255, 255, 255, 0.7);
@@ -142,8 +148,63 @@ const ControlButton = styled(motion.button)`
   }
 `;
 
+const ErrorMessage = styled.div`
+  position: absolute;
+  bottom: 20px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: rgba(244, 67, 54, 0.1);
+  border: 1px solid rgba(244, 67, 54, 0.3);
+  color: #d32f2f;
+  padding: 8px 16px;
+  border-radius: 8px;
+  font-size: 0.9rem;
+  max-width: 80%;
+  text-align: center;
+  display: ${props => props.visible ? 'block' : 'none'};
+`;
+
+const RetryButton = styled.button`
+  background: #d32f2f;
+  color: white;
+  border: none;
+  border-radius: 4px;
+  padding: 4px 8px;
+  margin-top: 8px;
+  cursor: pointer;
+  font-size: 0.8rem;
+  &:hover {
+    background: #b71c1c;
+  }
+`;
+
+const SmallButton = styled.button`
+  background: ${props => props.color || colors.navy};
+  color: white;
+  border: none;
+  border-radius: 4px;
+  padding: 2px 6px;
+  font-size: 0.7rem;
+  margin-left: 6px;
+  cursor: pointer;
+  &:hover {
+    opacity: 0.8;
+  }
+`;
+
 const AudioVisualizerBoard = () => {
-  const { isRecording, status, startRecording, stopRecording, sendInterrupt, audioStreamer } = useAudio();
+  const { 
+    isRecording, 
+    status, 
+    connectionError, 
+    textWsConnected, 
+    startRecording, 
+    stopRecording, 
+    sendInterrupt, 
+    reconnectTextWebSocket,
+    audioStreamer 
+  } = useAudio();
+  
   const [audioLevel, setAudioLevel] = useState(0);
   const audioContextRef = useRef(null);
   const analyserRef = useRef(null);
@@ -499,6 +560,20 @@ const AudioVisualizerBoard = () => {
     sendInterrupt();
   };
 
+  const handleRetryConnection = () => {
+    if (audioStreamer) {
+      // Close any existing connections and retry
+      audioStreamer.cleanup();
+      setTimeout(() => {
+        handleStartRecording();
+      }, 1000);
+    }
+  };
+
+  const handleReconnectTextWs = () => {
+    reconnectTextWebSocket();
+  };
+
   return (
     <BoardWindow>
       <BoardContent>
@@ -562,10 +637,36 @@ const AudioVisualizerBoard = () => {
           </ControlButton>
         </ControlsContainer>
         
-        <StatusIndicator>
-          <StatusDot active={isRecording || isAudioActive} />
-          {status}
-        </StatusIndicator>
+        <StatusContainer>
+          <StatusIndicator>
+            <StatusDot active={isRecording || isAudioActive} />
+            {status}
+          </StatusIndicator>
+          
+          <StatusIndicator>
+            <StatusDot active={textWsConnected} />
+            Text Connection: {textWsConnected ? 'Connected' : 'Disconnected'}
+            {!textWsConnected && (
+              <SmallButton 
+                color="#4CAF50" 
+                onClick={handleReconnectTextWs}
+              >
+                Reconnect
+              </SmallButton>
+            )}
+          </StatusIndicator>
+        </StatusContainer>
+
+        {connectionError && (
+          <ErrorMessage visible={!!connectionError}>
+            {connectionError}
+            <div>
+              <RetryButton onClick={handleRetryConnection}>
+                Retry Connection
+              </RetryButton>
+            </div>
+          </ErrorMessage>
+        )}
       </BoardContent>
     </BoardWindow>
   );

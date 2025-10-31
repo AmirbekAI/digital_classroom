@@ -3,28 +3,21 @@ import 'ace-builds/src-noconflict/ext-language_tools';
 import 'ace-builds/src-noconflict/ext-searchbox';
 import 'ace-builds/src-noconflict/ext-error_marker';
 
+// Global reference to the current editor instance
+let globalEditorInstance = null;
+
 export class PythonEditor {
     constructor(options = {}) {
         this.options = {
-            defaultCode: `# Welcome to the Python Editor
-# Try running this sample code:
-
-def greet(name):
-    """Returns a greeting message"""
-    return f"Hello, {name}!"
-
-# Call the function
-message = greet("World")
-print(message)
-
-# Try some math
-result = 42 * 3.14
-print(f"The answer is: {result}")`,
+            defaultCode: ``,
             ...options
         };
         
         this.initializeAceEditor();
         this.initializePyodide();
+        
+        // Set the global reference to this instance
+        globalEditorInstance = this;
     }
 
     initializeAceEditor() {
@@ -154,13 +147,27 @@ print(f"The answer is: {result}")`,
     }
 
     insertLLMCode(llmCode) {
-        // Get current cursor position
-        const cursorPosition = this.editor.getCursorPosition();
+        // Get current content
+        const currentCode = this.editor.getValue();
         
-        // Insert the code at cursor position
-        this.editor.session.insert(cursorPosition, llmCode);
+        // Add a newline separator if there's existing code
+        const separator = currentCode.trim() ? '\n\n' : '';
         
-        // Optionally format/indent the code
-        this.editor.commands.exec('indent', this.editor);
+        // Append the new code at the bottom
+        const newCode = currentCode + separator + llmCode;
+        
+        // Set the updated content
+        this.editor.setValue(newCode);
+        
+        // Move cursor to the end of the document
+        const lastRow = this.editor.session.getLength() - 1;
+        const lastColumn = this.editor.session.getLine(lastRow).length;
+        this.editor.gotoLine(lastRow + 1, lastColumn);
+        
+        // Focus the editor
+        this.editor.focus();
     }
-} 
+}
+
+// Export a function to get the global editor instance
+export const getGlobalEditorInstance = () => globalEditorInstance; 

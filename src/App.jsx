@@ -8,7 +8,7 @@ import NotesBoard from './components/board/NotesBoard';
 import PythonEditorBoard from './components/board/PythonEditorBoard';
 import AudioVisualizerBoard from './components/board/AudioVisualizerBoard';
 import WelcomeScreen from './components/common/WelcomeScreen';
-import LoadingIndicator from './components/common/LoadingIndicator';
+import LogoLoadingScreen from './components/common/LogoLoadingScreen';
 import { LayoutProvider, useLayout } from './contexts/LayoutContext';
 import WindowManager from './components/layout/WindowManager';
 import { AudioProvider, useAudio } from './contexts/AudioContext';
@@ -26,20 +26,14 @@ const WindowManagerWrapper = ({ nodes, edges, setNodes, setEdges, notes }) => {
   
   const [iconPosition, setIconPosition] = useState(null);
   const [reactFlowInstance, setReactFlowInstance] = useState(null);
-  const [showWelcome, setShowWelcome] = useState(false);
+  const [showWelcome, setShowWelcome] = useState(true);
   const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
-    // Check if first-time user
-    const hasSeenWelcome = localStorage.getItem('welcomeScreenSeen');
-    if (!hasSeenWelcome) {
-      setShowWelcome(true);
-    }
-    
-    // Simulate loading time
+    // Simulate loading time with a slightly longer duration for the logo animation
     const timer = setTimeout(() => {
       setIsLoading(false);
-    }, 1500);
+    }, 2200);
     
     return () => clearTimeout(timer);
   }, []);
@@ -70,7 +64,7 @@ const WindowManagerWrapper = ({ nodes, edges, setNodes, setEdges, notes }) => {
   console.log("WindowManagerWrapper received notes:", notes);
 
   if (isLoading) {
-    return <LoadingIndicator message="Initializing QuadBoard..." />;
+    return <LogoLoadingScreen message="Initializing QuadBoard..." />;
   }
 
   return (
