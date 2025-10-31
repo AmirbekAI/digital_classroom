@@ -48,39 +48,49 @@ This project implements a sophisticated voice-controlled AI tutor that:
 ## 📁 Project Structure
 
 ```
-audio-main/
-├── app.py                          # FastAPI server with WebSocket endpoints
-├── test.py                         # Main AudioProcessor class
-├── requirements.txt                # Python dependencies
-├── index.html                      # Frontend interface
+digital_classroom/
+├── backend/                        # Backend server and AI processing
+│   ├── app.py                      # FastAPI WebSocket server
+│   ├── test.py                     # Core AudioProcessor class
+│   ├── requirements.txt            # Python dependencies
+│   │
+│   ├── OpenAIClients/              # AI service integrations
+│   │   ├── regular_response_generator.py   # Main chat response handler
+│   │   ├── base_generator.py              # Base class for all generators
+│   │   ├── code_generator.py              # Code generation service
+│   │   ├── graph_generator.py             # Graph/mindmap generation
+│   │   └── notes_generator.py             # Automated note-taking
+│   │
+│   ├── VoiceHandlers/              # Audio processing modules
+│   │   ├── stt_handler.py              # Speech-to-Text handler
+│   │   ├── tts_handler.py              # Text-to-Speech handler
+│   │   ├── state_manager.py            # State machine for conversation flow
+│   │   └── interruption.py             # Interruption detection and handling
+│   │
+│   ├── PromptHandlers/             # Prompt management
+│   │   └── regular_response_prompt_handler.py  # Dynamic prompt construction
+│   │
+│   ├── ContextHandlers/            # Context management
+│   │   └── context_manager.py          # Context storage and retrieval
+│   │
+│   └── voiceCashingSys/            # Voice caching system
+│       ├── contextBased/               # Context-specific audio files
+│       └── random/                     # Random filler sounds
 │
-├── OpenAIClients/                  # AI service integrations
-│   ├── regular_response_generator.py   # Main chat response handler
-│   ├── base_generator.py              # Base class for all generators
-│   ├── code_generator.py              # Code generation service
-│   ├── graph_generator.py             # Graph/mindmap generation
-│   └── notes_generator.py             # Automated note-taking
+├── frontend/                       # Frontend application (to be added)
+│   └── (Your frontend code will go here)
 │
-├── VoiceHandlers/                  # Audio processing modules
-│   ├── stt_handler.py                 # Speech-to-Text handler
-│   ├── tts_handler.py                 # Text-to-Speech handler
-│   ├── state_manager.py               # State machine for conversation flow
-│   └── interruption.py                # Interruption detection and handling
+├── docs/                          # Documentation
+│   ├── ARCHITECTURE.md                # System design
+│   ├── SETUP.md                       # Installation guide
+│   ├── API_REFERENCE.md               # API documentation
+│   ├── CONTRIBUTING.md                # Development guidelines
+│   └── ...
 │
-├── PromptHandlers/                 # Prompt management
-│   └── regular_response_prompt_handler.py  # Dynamic prompt construction
-│
-├── ContextHandlers/                # Context management
-│   └── context_manager.py             # Context storage and retrieval
-│
-├── voiceCashingSys/                # Voice caching system
-│   ├── contextBased/                  # Context-specific audio files
-│   └── random/                        # Random filler sounds
-│
-├── temp/                           # Temporary files
-│   └── tts_output/                    # Generated TTS audio cache
-│
-└── recordings/                     # Audio recordings storage
+└── temp/                          # Temporary files (gitignored)
+    ├── tts_output/                    # Generated TTS audio cache
+    ├── recordings/                    # Audio recordings
+    └── audio_debug/                   # Debug audio files
 ```
 
 ## 🔧 Technical Stack
@@ -94,6 +104,31 @@ audio-main/
 - **Environment Management**: python-dotenv
 
 ## 🚀 Quick Start
+
+### Backend Setup
+
+```bash
+# Navigate to backend
+cd backend
+
+# Install dependencies
+pip install -r requirements.txt
+
+# Configure API keys (see SETUP.md)
+# Create .env file with OPENAI_API_KEY and GOOGLE_APPLICATION_CREDENTIALS
+
+# Run the server
+python app.py
+```
+
+### Frontend Setup
+
+```bash
+# Navigate to frontend
+cd frontend
+
+# (Frontend setup instructions will be added when frontend is pushed)
+```
 
 See [SETUP.md](SETUP.md) for detailed installation and configuration instructions.
 
